@@ -1,7 +1,6 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Stats } from "@react-three/drei";
 import { Leva, folder, useControls } from "leva";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
@@ -43,6 +42,138 @@ const DEFAULTS = {
 
 /* ------------------------------------------------------------- tile faces */
 
+/* ------------------------------------------------------ procedural covers */
+
+// Photo-like stand-ins painted on canvas, used when a cover photo can't load (offline, CDN blocked).
+// One scene per project theme; `seed` varies the composition between the two variants.
+type Scene = "architecture" | "ceramics" | "interior" | "boxes" | "water";
+const SCENES: Record<string, Scene> = {
+  "dankook-hospital": "architecture",
+  hanaram: "ceramics",
+  modul: "interior",
+  isadiday: "boxes",
+  betterwater: "water",
+};
+
+function mulberry(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function paintScene(g: CanvasRenderingContext2D, scene: Scene, seed: number, W: number, H: number) {
+  const r = mulberry(seed * 9973 + 17);
+  const lin = (y0: number, y1: number, stops: [number, string][]) => {
+    const gr = g.createLinearGradient(0, y0, 0, y1);
+    stops.forEach(([o, c]) => gr.addColorStop(o, c));
+    return gr;
+  };
+  g.save();
+  if (scene === "architecture") {
+    g.fillStyle = lin(0, H * 0.6, [[0, "#8fb3d4"], [1, "#e6eef4"]]);
+    g.fillRect(0, 0, W, H);
+    const x0 = W * (0.12 + r() * 0.12), top = H * (0.18 + r() * 0.1);
+    g.fillStyle = lin(top, H, [[0, "#9a5a45"], [1, "#5e3628"]]);
+    g.fillRect(x0, top, W * 0.82, H);
+    for (let y = top + 28; y < H * 0.86; y += 46)
+      for (let x = x0 + 26; x < W; x += 58) {
+        g.fillStyle = r() > 0.25 ? `rgba(196,222,240,${0.55 + r() * 0.3})` : "rgba(40,48,60,0.75)";
+        g.fillRect(x, y, 34, 26);
+      }
+    g.fillStyle = "#2f3a2c";
+    g.fillRect(0, H * 0.86, W, H);
+    g.shadowBlur = 40;
+    g.shadowColor = "rgba(30,50,20,0.6)";
+    for (let i = 0; i < 9; i++) {
+      g.fillStyle = `hsl(${88 + r() * 30}, ${40 + r() * 20}%, ${28 + r() * 18}%)`;
+      g.beginPath();
+      g.arc(r() * W * 0.5, H * (0.55 + r() * 0.3), 60 + r() * 90, 0, Math.PI * 2);
+      g.fill();
+    }
+  } else if (scene === "ceramics") {
+    g.fillStyle = lin(0, H, [[0, "#8a6a56"], [1, "#3e2b22"]]);
+    g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 5; i++) {
+      const cx = W * (0.15 + r() * 0.7), cy = H * (0.25 + r() * 0.5), rad = 90 + r() * 70;
+      g.fillStyle = "rgba(20,10,6,0.35)";
+      g.beginPath(); g.ellipse(cx + 18, cy + 22, rad, rad * 0.9, 0, 0, Math.PI * 2); g.fill();
+      const gr = g.createRadialGradient(cx - rad * 0.3, cy - rad * 0.35, rad * 0.1, cx, cy, rad);
+      const hue = r() > 0.5 ? 30 : 200;
+      gr.addColorStop(0, `hsl(${hue}, 25%, 92%)`);
+      gr.addColorStop(0.7, `hsl(${hue}, 18%, 72%)`);
+      gr.addColorStop(1, `hsl(${hue}, 15%, 48%)`);
+      g.fillStyle = gr;
+      g.beginPath(); g.ellipse(cx, cy, rad, rad * 0.9, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "rgba(60,40,30,0.25)";
+      g.beginPath(); g.ellipse(cx, cy, rad * 0.62, rad * 0.55, 0, 0, Math.PI * 2); g.fill();
+    }
+  } else if (scene === "interior") {
+    g.fillStyle = lin(0, H * 0.68, [[0, "#d9d2c6"], [1, "#b8ad9c"]]);
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = "rgba(255,250,236,0.55)"; // window light on the wall
+    g.beginPath();
+    const wx = W * (0.5 + r() * 0.2);
+    g.moveTo(wx, H * 0.1); g.lineTo(wx + 220, H * 0.1); g.lineTo(wx + 300, H * 0.6); g.lineTo(wx + 60, H * 0.6);
+    g.fill();
+    g.fillStyle = lin(H * 0.68, H, [[0, "#8a6748"], [1, "#5a412c"]]);
+    g.fillRect(0, H * 0.68, W, H);
+    for (let y = H * 0.7; y < H; y += 22) { g.fillStyle = "rgba(0,0,0,0.08)"; g.fillRect(0, y, W, 2); }
+    const cx = W * (0.25 + r() * 0.2), sy = H * 0.58; // chair
+    g.fillStyle = "rgba(0,0,0,0.25)";
+    g.beginPath(); g.ellipse(cx + 90, H * 0.86, 170, 26, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = r() > 0.5 ? "#c9a24a" : "#2d2b2a";
+    g.fillRect(cx, sy - 190, 34, 210); g.fillRect(cx, sy, 200, 30);
+    g.fillRect(cx + 6, sy + 30, 14, 160); g.fillRect(cx + 176, sy + 30, 14, 160);
+  } else if (scene === "boxes") {
+    g.fillStyle = lin(0, H, [[0, "#e7ddd0"], [1, "#a8957c"]]);
+    g.fillRect(0, 0, W, H);
+    let x = W * (0.12 + r() * 0.1);
+    for (let i = 0; i < 4; i++) {
+      const w = 180 + r() * 120, h = 130 + r() * 110, base = H * 0.88;
+      const stack = 1 + Math.floor(r() * 2);
+      for (let k = 0; k < stack; k++) {
+        const y = base - h * (k + 1);
+        g.fillStyle = "rgba(40,25,10,0.25)"; g.fillRect(x + 14, y + 14, w, h);
+        g.fillStyle = lin(y, y + h, [[0, "#c79a68"], [1, "#9a7148"]]); g.fillRect(x, y, w, h);
+        g.fillStyle = "rgba(235,225,205,0.75)"; g.fillRect(x + w / 2 - 14, y, 28, h * 0.42);
+      }
+      x += w + 30 + r() * 40;
+    }
+  } else {
+    g.fillStyle = lin(0, H, [[0, "#1d5a74"], [0.5, "#0f3c55"], [1, "#071f33"]]);
+    g.fillRect(0, 0, W, H);
+    const gx = W * (0.3 + r() * 0.4);
+    for (let i = 0; i < 260; i++) { // glints and ripples
+      const y = r() * H, len = 30 + r() * 160, x = gx + (r() - 0.5) * W * (0.3 + (y / H) * 0.9);
+      g.strokeStyle = `rgba(200,235,250,${0.06 + r() * 0.22 * (1 - y / H)})`;
+      g.lineWidth = 1 + r() * 3;
+      g.beginPath(); g.moveTo(x - len / 2, y); g.quadraticCurveTo(x, y - 6, x + len / 2, y); g.stroke();
+    }
+  }
+  g.restore();
+
+  // film grain + vignette so the paint reads as a photograph
+  const n = document.createElement("canvas");
+  n.width = n.height = 256;
+  const nx = n.getContext("2d")!, img = nx.createImageData(256, 256);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = 128 + (r() - 0.5) * 70;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+    img.data[i + 3] = 26;
+  }
+  nx.putImageData(img, 0, 0);
+  g.fillStyle = g.createPattern(n, "repeat")!;
+  g.fillRect(0, 0, W, H);
+  const v = g.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.75);
+  v.addColorStop(0, "rgba(0,0,0,0)");
+  v.addColorStop(1, "rgba(0,0,0,0.45)");
+  g.fillStyle = v;
+  g.fillRect(0, 0, W, H);
+}
+
 function loadImage(src: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
     const img = new Image();
@@ -66,11 +197,12 @@ async function buildAtlas(onProgress: (done: number) => void) {
   const mono = `${root.getPropertyValue("--font-geist-mono") || "ui-monospace"}, ui-monospace, monospace`;
 
   let done = 0;
+  const skipPhotos = new URLSearchParams(location.search).has("procedural"); // preview the fallback covers
   const faces = projects.flatMap((p) => Array.from({ length: V }, (_, v) => ({ p, src: p.images[v % p.images.length] })));
   const images = await Promise.all(
-    faces.map(({ p, src }) =>
-      loadImage(src)
-        .catch(() => loadImage(p.thumbnail)) // offline or blocked CDN → local placeholder
+    faces.map(({ src }) =>
+      (skipPhotos ? Promise.reject(new Error("procedural preview")) : loadImage(src))
+        // offline or blocked CDN → a procedural photo-like cover is painted instead (below)
         .catch(() => null)
         .finally(() => onProgress(++done / faces.length)),
     ),
@@ -94,9 +226,11 @@ async function buildAtlas(onProgress: (done: number) => void) {
     if (img) {
       const s = Math.max(CELL_W / img.width, CELL_H / img.height);
       g.drawImage(img, (CELL_W - img.width * s) / 2, (CELL_H - img.height * s) / 2, img.width * s, img.height * s);
-      g.fillStyle = "rgba(7,9,14,0.14)"; // settle bright photos into the dark gallery tone
-      g.fillRect(0, 0, CELL_W, CELL_H);
+    } else {
+      paintScene(g, SCENES[p.slug] ?? "water", f, CELL_W, CELL_H);
     }
+    g.fillStyle = "rgba(7,9,14,0.14)"; // settle bright covers into the dark gallery tone
+    g.fillRect(0, 0, CELL_W, CELL_H);
 
     // scrims keep the type legible on any photo
     let grad = g.createLinearGradient(0, rule - 200, 0, CELL_H);
@@ -391,7 +525,8 @@ function computeLayout(W: number, H: number) {
   const R = 5000 * s, persp = 800 * s;
   // ≈4.5–5 tiles across (dome edges add a little), never so small that more than ~3.4 rows show;
   // on a wide browser window that lands on 2 full rows with ~40% of the next row above and below
-  const tileW = Math.round(H > W ? W * 0.44 : Math.max(W * 0.205, H * 0.38));
+  // the H term targets "2 full rows + about half a row above and below" (≈3 rows visible)
+  const tileW = Math.round(H > W ? W * 0.44 : Math.max(W * 0.205, H * 0.42));
   const tileH = Math.round(tileW * 0.75);
   const gap = Math.round(tileW * 0.035); // tight 3–4% seams
   const corner = unproject(W / 2, H / 2, R, cameraAt(0, 0, persp, newCam())) ?? { x: W * 0.8, y: H * 0.8 };
@@ -892,7 +1027,6 @@ export default function GlassGrid({ onOpen, paused }: { onOpen: (p: Project) => 
           aria-hidden="true"
         >
           {atlas && <Grid atlas={atlas} inputRef={input} />}
-          {process.env.NODE_ENV !== "production" && <Stats />}
         </Canvas>
       </div>
     </>

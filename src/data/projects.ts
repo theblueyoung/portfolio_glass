@@ -5,7 +5,8 @@
 //            them so repeats never look identical. Currently Unsplash stand-ins loaded from their CDN;
 //            swap in your own shots (e.g. "/projects/hanaram-1.jpg" under /public) when ready.
 // credits:   photographer per image, shown in the case study.
-// thumbnail: local fallback used if a photo fails to load.
+// thumbnail: local image the case study falls back to if a photo fails; tiles paint a procedural
+//            photo-like cover instead (preview with /?procedural).
 // summary:   the one line printed on the tile, so keep it short.
 // All on-screen copy is English. TODO(yooyoung): check the draft summaries/descriptions against the
 // real projects and replace the stand-in photos, years and roles.
