@@ -13,6 +13,8 @@
 
 // Unsplash CDN, cropped to the 4:3 tile on their side
 const u = (id: string) => `https://images.unsplash.com/photo-${id}?w=1280&h=960&fit=crop&q=80&auto=format`;
+// files under /public, prefixed with the GitHub Pages base path when built for Pages
+const local = (path: string) => `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${path}`;
 
 export type Project = {
   slug: string;
@@ -44,7 +46,7 @@ export const projects: Project[] = [
     tags: ["Information Architecture", "Responsive Web", "Accessibility"],
     images: [u("1586773860418-d37222d8fce3"), u("1481114536533-b80e3d4eb1d4")],
     credits: ["National Cancer Institute", "Joel Filipe"],
-    thumbnail: "/projects/dankook-hospital.svg",
+    thumbnail: local("/projects/dankook-hospital.svg"),
   },
   {
     slug: "hanaram",
@@ -60,7 +62,7 @@ export const projects: Project[] = [
     tags: ["Brand Experience", "Motion"],
     images: [u("1577576223085-3eb295cd414f"), u("1676125105332-608345abe20e")],
     credits: ["khloe arledge", "Alexandra Slo"],
-    thumbnail: "/projects/hanaram.svg",
+    thumbnail: local("/projects/hanaram.svg"),
   },
   {
     slug: "modul",
@@ -76,7 +78,7 @@ export const projects: Project[] = [
     tags: ["E-commerce", "Art Direction"],
     images: [u("1762755815418-914fd0250de5"), u("1710945260224-4621c15db3c4")],
     credits: ["Febri Adiawarja", "Ann Danilina"],
-    thumbnail: "/projects/modul.svg",
+    thumbnail: local("/projects/modul.svg"),
   },
   {
     slug: "isadiday",
@@ -92,7 +94,7 @@ export const projects: Project[] = [
     tags: ["Mobile App", "User Flow"],
     images: [u("1600725935160-f67ee4f6084a"), u("1758227365187-016878604d94")],
     credits: ["Michal Balog", "IGOR LOLATTO"],
-    thumbnail: "/projects/isadiday.svg",
+    thumbnail: local("/projects/isadiday.svg"),
   },
   {
     slug: "betterwater",
@@ -108,6 +110,6 @@ export const projects: Project[] = [
     tags: ["Brand Experience", "Web"],
     images: [u("1687726801038-1b6b7d749bd3"), u("1646683071748-37fb1db38478")],
     credits: ["Eric Prouzet", "Joshua Hoehne"],
-    thumbnail: "/projects/betterwater.svg",
+    thumbnail: local("/projects/betterwater.svg"),
   },
 ];
