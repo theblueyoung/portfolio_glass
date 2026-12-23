@@ -3,7 +3,7 @@
 //
 // images:    two cover photos per project (4:3 or wider; cover-cropped). The grid alternates between
 //            them so repeats never look identical. Currently Unsplash stand-ins loaded from their CDN;
-//            swap in your own shots (e.g. "/projects/hanaram-1.jpg" under /public) when ready.
+//            swap in your own shots (e.g. "/projects/modul-1.jpg" under /public) when ready.
 // credits:   photographer per image, shown in the case study.
 // thumbnail: local image the case study falls back to if a photo fails; tiles paint a procedural
 //            photo-like cover instead (preview with /?procedural).
@@ -47,22 +47,6 @@ export const projects: Project[] = [
     images: [u("1586773860418-d37222d8fce3"), u("1481114536533-b80e3d4eb1d4")],
     credits: ["National Cancer Institute", "Joel Filipe"],
     thumbnail: local("/projects/dankook-hospital.svg"),
-  },
-  {
-    slug: "hanaram",
-    title: "Hanaram Dining",
-    category: "Brand Site",
-    year: "2025",
-    role: "UX/UI Design · Interaction",
-    summary: "A warm, crafted brand site for a dining house",
-    description: [
-      "A brand site that brings the tableware, food and atmosphere of the restaurant onto the screen.",
-      "Quiet motion and generous imagery let the craft speak before the copy does.",
-    ],
-    tags: ["Brand Experience", "Motion"],
-    images: [u("1577576223085-3eb295cd414f"), u("1676125105332-608345abe20e")],
-    credits: ["khloe arledge", "Alexandra Slo"],
-    thumbnail: local("/projects/hanaram.svg"),
   },
   {
     slug: "modul",

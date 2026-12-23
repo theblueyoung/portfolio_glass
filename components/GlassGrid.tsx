@@ -49,7 +49,6 @@ const DEFAULTS = {
 type Scene = "architecture" | "ceramics" | "interior" | "boxes" | "water";
 const SCENES: Record<string, Scene> = {
   "dankook-hospital": "architecture",
-  hanaram: "ceramics",
   modul: "interior",
   isadiday: "boxes",
   betterwater: "water",
